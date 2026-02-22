@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>武当后山农场 | 跑山鸡 · 生命蛋</title>
+  <meta name="description" content="湖北十堰深山跑山鸡，365天散养，1:4黄金比例，自然味道">
+  <style>
+    :root {
+      --primary: #8B7355;
+      --accent: #D4A26A;
+      --dark: #1A1A1A;
+      --light: #FAFAFA;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+      line-height: 1.8;
+      color: #333;
+      background: #fafafa;
+    }
+
+    /* 导航 */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 20px 0;
+      transition: all 0.4s;
+      background: transparent;
+    }
+    .top-nav.scrolled {
+      background: rgba(255,255,255,0.98);
+      box-shadow: 0 2px 30px rgba(0,0,0,0.08);
+      padding: 12px 0;
+    }
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 3px;
+    }
+    .top-nav.scrolled .logo { color: var(--dark); }
+    .nav-links { display: flex; gap: 35px; }
+    .nav-links a {
+      color: rgba(255,255,255,0.9);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.3s;
+    }
+    .top-nav.scrolled .nav-links a { color: #555; }
+    .nav-cta {
+      background: var(--accent);
+      color: #fff !important;
+      padding: 8px 22px;
+      border-radius: 25px;
+    }
+
+    /* Hero 轮播 */
+    .hero {
+      height: 100vh;
+      min-height: 700px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .hero-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+    .hero-slide.active { opacity: 1; }
+    .hero-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.35) 100%);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: #fff;
+      max-width: 800px;
+      padding: 0 20px;
+    }
+    .hero-dots {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      gap: 12px;
+    }
+    .hero-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .hero-dot.active {
+      background: var(--accent);
+      transform: scale(1.2);
+    }
+    .hero-dot:hover { background: rgba(255,255,255,0.7); }
+
+    /* 右下角悬浮客服 */
+    .float-contact {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .float-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+      transition: all 0.3s;
+      position: relative;
+    }
+    .float-btn:hover {
+      transform: scale(1.1);
+    }
+    .float-btn.phone {
+      background: linear-gradient(135deg, #e53935, #c62828);
+      color: #fff;
+      font-size: 24px;
+    }
+    .float-btn.wechat {
+      background: linear-gradient(135deg, #07c160, #06ad56);
+      color: #fff;
+      font-size: 26px;
+    }
+    .float-btn .tip {
+      position: absolute;
+      right: 75px;
+      background: #333;
+      color: #fff;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+    .float-btn .tip::after {
+      content: '';
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 8px solid transparent;
+      border-left-color: #333;
+    }
+    .float-btn:hover .tip {
+      opacity: 1;
+      visibility: visible;
+    }
+    .float-qr {
+      position: absolute;
+      right: 80px;
+      bottom: 0;
+      width: 150px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+    .float-btn.wechat:hover .float-qr {
+      opacity: 1;
+      visibility: visible;
+    }
+    .float-qr img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .float-qr p {
+      text-align: center;
+      font-size: 13px;
+      color: #333;
+      margin-top: 10px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      margin-bottom: 25px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: 8px;
+      margin-bottom: 15px;
+    }
+    .hero-subtitle {
+      font-size: 20px;
+      font-weight: 300;
+      opacity: 0.95;
+      margin-bottom: 12px;
+    }
+    .hero-desc {
+      font-size: 16px;
+      opacity: 0.75;
+      margin-bottom: 40px;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-size: 42px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 6px;
+      letter-spacing: 1px;
+    }
+
+    .main-wrapper { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+    /* 科学养殖 */
+    .science-section { padding: 100px 0 60px; margin-top: -60px; position: relative; z-index: 10; }
+    .section-header { text-align: center; margin-bottom: 50px; }
+    .section-header h2 {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      margin-bottom: 10px;
+    }
+    .section-header p { color: #666; }
+    .divider {
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      margin: 15px auto 0;
+    }
+
+    .science-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 25px;
+    }
+    .science-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 35px 25px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+      transition: all 0.3s;
+    }
+    .science-card:hover { transform: translateY(-8px); box-shadow: 0 25px 50px rgba(0,0,0,0.1); }
+    .science-icon { font-size: 40px; margin-bottom: 15px; }
+    .science-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .science-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .science-desc { font-size: 13px; color: #888; }
+
+    /* 地理优势 */
+    .location-section { padding: 80px 0; }
+    .location-intro {
+      background: #fff;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+    }
+    .location-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+      padding: 50px;
+      align-items: center;
+    }
+    .location-img {
+      width: 100%;
+      height: 380px;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+    .location-text h3 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .location-text p {
+      color: #555;
+      margin-bottom: 15px;
+      line-height: 1.9;
+    }
+    .location-tag {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+    .location-coords {
+      display: inline-block;
+      background: #F5F0E8;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--primary);
+      margin-top: 15px;
+    }
+
+    /* 产品 */
+    .products-section { padding: 60px 0 80px; }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 35px;
+    }
+    .product-card {
+      background: #fff;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+    }
+    .product-image { height: 280px; overflow: hidden; }
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .product-badge {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: var(--accent);
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 15px;
+      font-size: 12px;
+    }
+    .product-info { padding: 30px; position: relative; }
+    .product-name { font-size: 24px; font-weight: 700; margin-bottom: 10px; }
+    .product-tags { display: flex; gap: 8px; margin-bottom: 15px; }
+    .product-tag {
+      background: #F5F0E8;
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    .product-desc { color: #666; font-size: 14px; margin-bottom: 20px; }
+    .product-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 18px;
+      border-top: 1px solid #eee;
+    }
+    .product-price { font-size: 32px; font-weight: 800; color: #C9553D; }
+    .product-price span { font-size: 13px; font-weight: 400; color: #999; }
+    .btn-order {
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      color: #fff;
+      padding: 12px 30px;
+      border-radius: 25px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* 订购 */
+    .order-section {
+      padding: 90px 0;
+      background: linear-gradient(135deg, #1A1A1A, #2D2D2D);
+    }
+    .order-content { text-align: center; color: #fff; }
+    .order-title { font-size: 40px; font-weight: 700; margin-bottom: 12px; }
+    .order-subtitle { opacity: 0.65; margin-bottom: 40px; }
+    .contact-cards {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+    .contact-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 24px;
+      padding: 45px 50px;
+      min-width: 220px;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .contact-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .contact-card:hover {
+      background: rgba(255,255,255,0.12);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .contact-card:hover::before { opacity: 1; }
+    .contact-card.highlight { 
+      background: linear-gradient(135deg, var(--accent), var(--primary)); 
+      border: none;
+      box-shadow: 0 15px 40px rgba(212,162,106,0.3);
+    }
+    .contact-card.highlight:hover {
+      box-shadow: 0 25px 50px rgba(212,162,106,0.5);
+    }
+    .contact-label { font-size: 14px; opacity: 0.6; margin-bottom: 12px; letter-spacing: 2px; }
+    .contact-value { font-size: 26px; font-weight: 700; }
+    .contact-value a { color: inherit; text-decoration: none; }
+    .contact-hint { font-size: 12px; opacity: 0.5; margin-top: 8px; }
+
+    /* 底部 */
+    footer { background: #111; color: #555; text-align: center; padding: 30px; font-size: 13px; }
+    footer .brand { color: #fff; font-weight: 600; margin-bottom: 10px; }
+
+    @media (max-width: 900px) {
+      .hero h1 { font-size: 36px; }
+      .science-grid { grid-template-columns: repeat(2, 1fr); }
+      .location-content { grid-template-columns: 1fr; padding: 30px; }
+      .products-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .hero h1 { font-size: 28px; }
+      .hero-stats { gap: 25px; }
+      .stat-num { font-size: 32px; }
+      .section-header h2 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav" id="nav">
+    <div class="nav-container">
+      <div class="logo">武当后山农场</div>
+      <div class="nav-links">
+        <a href="#home">首页</a>
+        <a href="#science">科学养殖</a>
+        <a href="#products">产品</a>
+        <a href="#order" class="nav-cta">立即订购</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero" id="home">
+    <!-- 轮播图片 - 替换为你自己的图片URL -->
+    <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=1920')"></div>
+    <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920')"></div>
+    <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=1920')"></div>
+    <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=1920')"></div>
+    
+    <div class="hero-overlay"></div>
+    <div class="hero-dots">
+      <span class="hero-dot active" data-index="0"></span>
+      <span class="hero-dot" data-index="1"></span>
+      <span class="hero-dot" data-index="2"></span>
+      <span class="hero-dot" data-index="3"></span>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">武当后山农场 · 2026</div>
+      <h1>时间的答案</h1>
+      <p class="hero-subtitle">跑山鸡 · 生命蛋</p>
+      <p class="hero-desc">湖北十堰深山 · 北纬32° · 365天散养</p>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">365+</div>
+          <div class="stat-label">天 养 殖</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">25,000</div>
+          <div class="stat-label">步 / 天</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">1:4</div>
+          <div class="stat-label">黄金比例</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-wrapper">
+    <!-- 科学养殖 -->
+    <section class="science-section" id="science">
+      <div class="section-header">
+        <h2>科学养殖系统</h2>
+        <p>1200天研发 · 327次风味检测 · 5.8万只样本</p>
+        <div class="divider"></div>
+      </div>
+      
+      <div class="science-grid">
+        <div class="science-card">
+          <div class="science-icon">🧬</div>
+          <div class="science-title">北纬32°</div>
+          <div class="science-value">黄金纬度</div>
+          <div class="science-desc">年日照1862小时<br>极限温差15-20℃</div>
+        </div>
+        <div class="science-card">
+          <div class="science-icon">🏃</div>
+          <div class="science-title">运动系统</div>
+          <div class="science-value">25,387步</div>
+          <div class="science-desc">日均运动量<br>活动半径3.2公里</div>
+        </div>
+        <div class="science-card">
+          <div class="science-icon">⏱️</div>
+          <div class="science-title">时间标准</div>
+          <div class="science-value">365+天</div>
+          <div class="science-desc">四季完整代谢<br>风味物质峰值</div>
+        </div>
+        <div class="science-card">
+          <div class="science-icon">🥚</div>
+          <div class="science-title">生命蛋</div>
+          <div class="science-value">+42%</div>
+          <div class="science-desc">卵磷脂提升<br>胆固醇-18%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 地理优势 -->
+    <section class="location-section">
+      <div class="location-intro">
+        <div class="location-content">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800" alt="养殖基地" class="location-img">
+          <div class="location-text">
+            <h3>北纬32° · 大自然的精密坐标</h3>
+            <div>
+              <span class="location-tag">🚗 距武当山30分钟车程</span>
+              <span class="location-tag">🏯 多位武当道士常年在此修炼</span>
+            </div>
+            <p>湖北十堰张湾区，东经110.7°，北纬32.6°——全球动植物黄金生长线。</p>
+            <p>历时18个月，跨越17省，采集236份水土样本，最终选定这里作为跑山鸡的天然实验室。</p>
+            <p>极限温差场15-20℃，风味物质加速器；花岗岩层过滤水源，富含14种微量元素。</p>
+            <p>武当道士下山，为大家提供的健康农村产品——源自道家养生福地，守护一方自然本味。</p>
+            <div class="location-coords">📍 湖北十堰 · 武当山后山 · 海拔800m+</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 产品 -->
+    <section class="products-section" id="products">
+      <div class="section-header">
+        <h2>产 品</h2>
+        <p>来自深山的自然味道</p>
+        <div class="divider"></div>
+      </div>
+      
+      <div class="products-grid">
+        <div class="product-card">
+          <div class="product-image" style="position:relative;">
+            <img src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=600" alt="跑山鸡">
+            <span class="product-badge">热 销</span>
+          </div>
+          <div class="product-info">
+            <div class="product-name">武当后山农场跑山鸡</div>
+            <div class="product-tags">
+              <span class="product-tag">365天+</span>
+              <span class="product-tag">净重2.5斤</span>
+            </div>
+            <div class="product-desc">深山散养，日均25000步，吃11种野生草本+24种昆虫+高糖南瓜。肌肉糖原含量比普通鸡高161%。</div>
+            <div class="product-footer">
+              <div class="product-price">168<span>元/只</span></div>
+              <a href="#order" class="btn-order">立即订购</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <div class="product-image" style="position:relative;">
+            <img src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=600" alt="生命蛋">
+            <span class="product-badge">新 品</span>
+          </div>
+          <div class="product-info">
+            <div class="product-name">生命蛋</div>
+            <div class="product-tags">
+              <span class="product-tag">1:4黄金比例</span>
+              <span class="product-tag">30枚/盒</span>
+            </div>
+            <div class="product-desc">1:4公母混养快乐产蛋，皮质醇下降34%，免疫球蛋白提升27%。卵磷脂+42%，胆固醇-18%。</div>
+            <div class="product-footer">
+              <div class="product-price">99<span>元/盒</span></div>
+              <a href="#order" class="btn-order">立即订购</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 订购 -->
+  <section id="order">
+    <div class="order-section">
+      <div class="order-content">
+        <h2 class="order-title">立即订购</h2>
+        <p class="order-subtitle">添加微信或电话咨询 · 全国顺丰冷链配送</p>
+        
+        <div class="contact-cards">
+          <div class="contact-card">
+            <div class="contact-label">微 信</div>
+            <div class="contact-value"><a href="wechat:18907283448">18907283448</a></div>
+          </div>
+          <div class="contact-card">
+            <div class="contact-label">电 话</div>
+            <div class="contact-value"><a href="tel:18907283448">18907283448</a></div>
+          </div>
+          <div class="contact-card highlight">
+            <div class="contact-label">小程序下单</div>
+            <img src="小程序码.png" alt="小程序码" style="width:100px;height:100px;border-radius:8px;margin-top:10px;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="brand">武当后山农场</div>
+    <p>湖北十堰深山跑山鸡养殖基地</p>
+    <p>让每个家庭喝上一碗真鸡汤</p>
+  </footer>
+
+  <!-- 右下角悬浮客服 -->
+  <div class="float-contact">
+    <div class="float-btn phone">
+      <a href="tel:18907283448" style="color:inherit;text-decoration:none;">📞</a>
+      <span class="tip">18907283448</span>
+    </div>
+    <div class="float-btn wechat">
+      💬
+      <div class="float-qr">
+        <img src="微信二维码.jpg" alt="微信二维码">
+        <p>长按识别添加</p>
+      </div>
+      <span class="tip">18907283448</span>
+    </div>
+  </div>
+
+  <script>
+    // 导航滚动效果
+    window.addEventListener('scroll', function() {
+      document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 80);
+    });
+
+    // Hero轮播
+    (function() {
+      const slides = document.querySelectorAll('.hero-slide');
+      const dots = document.querySelectorAll('.hero-dot');
+      let current = 0;
+      const interval = 5000; // 5秒切换
+
+      function show(index) {
+        slides.forEach((s, i) => s.classList.toggle('active', i === index));
+        dots.forEach((d, i) => d.classList.toggle('active', i === index));
+        current = index;
+      }
+
+      function next() { show((current + 1) % slides.length); }
+      
+      // 点击切换
+      dots.forEach(dot => {
+        dot.addEventListener('click', () => show(parseInt(dot.dataset.index)));
+      });
+
+      // 自动轮播
+      setInterval(next, interval);
+    })();
+  </script>
+</body>
+</html>
